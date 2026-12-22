@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR 说明起草"
+  short_description: "基于 Git 差异起草 PR，分清行为变化、实测结果与待验证风险"
+  default_prompt: "请用 $pr-summary 根据当前变更起草 PR，注明测试证据、影响范围和回滚注意事项，不发布。"

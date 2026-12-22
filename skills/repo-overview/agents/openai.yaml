@@ -1,0 +1,4 @@
+interface:
+  display_name: "仓库交接文档"
+  short_description: "从源码提取架构、调用链和运维信息，生成或更新可核验的项目交接文档"
+  default_prompt: "请用 $repo-overview 阅读当前仓库，生成或更新 docs/SERVICE_OVERVIEW.md，保留人工说明并核验关键结论的源码链接。"

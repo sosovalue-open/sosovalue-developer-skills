@@ -1,0 +1,4 @@
+interface:
+  display_name: "MySQL 查询与事务审查"
+  short_description: "从查询计划、索引和事务交错过程定位慢查询与一致性问题"
+  default_prompt: "请用 $mysql-review 结合 DDL 和查询计划审查分页查询，比较索引代价与结果稳定性。"

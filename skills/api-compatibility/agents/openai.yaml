@@ -1,0 +1,4 @@
+interface:
+  display_name: "API 兼容性检查"
+  short_description: "对照新旧客户端与服务端，核查 HTTP、JSON 和 Protobuf 契约变化"
+  default_prompt: "请用 $api-compatibility 比较新旧接口，列出混合部署和回滚时可能失败的请求。"

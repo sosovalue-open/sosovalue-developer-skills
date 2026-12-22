@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go 性能分析"
+  short_description: "用可比基准和 pprof 区分 CPU、内存分配、锁竞争与等待"
+  default_prompt: "请用 $go-pprof 分析 Go 热路径的内存分配，分别报告基准、证据和未验证的假设。"

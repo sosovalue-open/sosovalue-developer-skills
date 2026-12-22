@@ -1,0 +1,4 @@
+interface:
+  display_name: "Redis 缓存一致性"
+  short_description: "推演并发回填、热点过期与缓存失效的时序，核实可接受的陈旧时间"
+  default_prompt: "请用 $redis-cache 分析写库并删除缓存后仍读到旧值的原因，给出能验证的最小改动。"

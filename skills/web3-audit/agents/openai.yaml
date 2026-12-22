@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web3 资金业务审查"
+  short_description: "沿充提、托管及结算链路核验金额精度、幂等性、最终确认与资金守恒"
+  default_prompt: "请用 $web3-audit 审查当前项目的资金链路，核对状态流转与账实一致性，列出已证实风险和待核实项。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "消息幂等与恢复"
+  short_description: "沿生产、消费、提交与确认边界检查重复投递、丢失和恢复"
+  default_prompt: "请用 $mq-idempotency 跟踪消费提交后确认丢失的路径，判断同一业务事件会生效几次。"

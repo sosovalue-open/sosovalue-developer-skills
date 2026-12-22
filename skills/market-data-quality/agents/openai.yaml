@@ -1,0 +1,4 @@
+interface:
+  display_name: "行情数据质量"
+  short_description: "核验 K 线时间边界、OHLCV 约束、重复数据和缺口，区分修订与异常"
+  default_prompt: "请用 $market-data-quality 检查这份一分钟 K 线样本，按时间列出冲突、缺口和待核实项。"

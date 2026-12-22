@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="272" viewBox="0 0 1280 272" role="img" aria-labelledby="title desc">
+  <title id="title">SoSoValue Developer Skills</title>
+  <desc id="desc">Go, market data and Web3. An illustrative candlestick chart with volume bars.</desc>
+  <defs>
+    <linearGradient id="background" x2="100%" y2="25%">
+      <stop stop-color="#101114"/>
+      <stop offset="1" stop-color="#1d1d21"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop offset="0" stop-color="#000"/>
+      <stop offset=".26" stop-color="#fff"/>
+      <stop offset=".9" stop-color="#fff"/>
+      <stop offset="1" stop-color="#777"/>
+    </linearGradient>
+    <mask id="plot"><rect x="628" width="652" height="272" fill="url(#fade)"/></mask>
+    <pattern id="grid" width="80" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 48V0H80" fill="none" stroke="#ffffff" stroke-opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="272" rx="16" fill="url(#background)"/>
+  <g mask="url(#plot)">
+    <rect x="628" width="652" height="272" fill="url(#grid)"/>
+    <path d="M640 184C745 202 750 111 838 135S934 106 1030 121S1166 63 1280 87"
+          fill="none" stroke="#ff9940" stroke-opacity=".38" stroke-width="2"/>
+    <path d="M660 272v-19m40 19v-38m80 38v-51m40 51v-33m120 33v-60m80 60v-30m40 30v-55m40 55v-47m120 47v-43"
+          stroke="#ff8939" stroke-opacity=".27" stroke-width="20"/>
+    <path d="M740 272v-24m120 24v-37m40 37v-31m80 31v-43m160 43v-32m40 32v-45m80 45v-20"
+          stroke="#d7deea" stroke-opacity=".15" stroke-width="20"/>
+    <g stroke="#ff883d" fill="none">
+      <path stroke-width="2" d="M660 151V214 M700 116V198 M780 70V168 M820 56V138 M940 87V190 M1020 97V182 M1060 50V157 M1100 25V122 M1220 59V148"/>
+      <path stroke-width="20" d="M660 172v25m40-43v35m80-81v53m40-72v39m120 4v46m80-40v34m40-71v42m40-75v38m120-15v47"/>
+    </g>
+    <g stroke="#dee2ea" fill="none">
+      <path stroke-width="2" d="M740 108V192 M860 49V149 M900 88V186 M980 95V168 M1140 34V109 M1180 58V154 M1260 69V140"/>
+      <path stroke-width="20" d="M740 123v38m120-83v42m40-6v42m80-49v31m160-87v35m40-9v51m80-44v23"/>
+    </g>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="62" y="50" width="7" height="26" rx="2" fill="#ff883d"/>
+    <text x="84" y="74" fill="#ff964e" font-size="32" font-weight="700" letter-spacing="-.7">SoSoValue</text>
+    <text x="57" y="162" fill="#fff" font-size="78" font-weight="700" letter-spacing="-3">Developer Skills</text>
+    <text x="62" y="221" fill="#bec2cb" font-size="27" letter-spacing="1">Go  /  Market data  /  Web3</text>
+  </g>
+</svg>

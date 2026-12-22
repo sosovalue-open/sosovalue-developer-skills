@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go 代码审查"
+  short_description: "审查 Go 变更与服务，追踪并发、事务和错误处理中的回归风险"
+  default_prompt: "请用 $go-review 审查当前 Go 变更，按影响排序，附源码位置、触发条件、修复建议和验证结果。"

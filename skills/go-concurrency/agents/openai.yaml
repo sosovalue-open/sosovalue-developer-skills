@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go 并发与取消"
+  short_description: "分析 goroutine 阻塞、取消和退出顺序，用可控时序验证修复"
+  default_prompt: "请用 $go-concurrency 排查消费者提前返回后生产者仍阻塞的问题，给出退出时序和回归测试。"
