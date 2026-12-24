@@ -6,10 +6,10 @@ We welcome small, reproducible engineering examples and improvements in English 
 
 ## 新增或修改技能
 
-1. 先查看 [现有目录](README.md)。同一个任务的变体优先完善现有技能。新技能应有清晰的触发条件、输入、判断依据与交付示例。
+1. 先查看 [现有目录](README.zh-CN.md)。同一个任务的变体优先完善现有技能。新技能应有清晰的触发条件、输入、判断依据与交付示例。
 2. 使用 `skills/<name>/SKILL.md`，遵循 [Agent Skills 规范](https://agentskills.io/specification)。目录与 `name` 一致。用 `agents/openai.yaml` 提供可识别的名称、简短说明和包含 `$技能名` 的调用示例。
 3. 保证单独安装该目录后仍可用。大段专项材料放入 `references/`，模板放入 `assets/`。脚本注明依赖、输入、退出码和副作用，为正常与异常路径添加离线测试。
-4. 同步 [中文首页](README.md) 和 [English catalog](README.en.md)。在 PR 中说明真实任务、最小输入、预期与实际结果、已运行的检查和已知限制。提交需使用可验证签名。
+4. 同步 [英文首页](README.md) 和 [简体中文版](README.zh-CN.md)。在 PR 中说明真实任务、最小输入、预期与实际结果、已运行的检查和已知限制。提交需使用可验证签名。
 
 Keep each skill self-contained under `skills/<name>/`, include a matching Codex prompt and update both catalogs. Describe one realistic task, a minimal fixture, expected behavior, test evidence and known limits in your PR. Use verified signatures for commits.
 

@@ -1,32 +1,31 @@
 ![SoSoValue Developer Skills — Go, Market data, Web3](docs/banner.svg)
 
-**简体中文** · [English](README.en.md) · [SoSoValue](https://sosovalue.com/) · [开发者文档](https://sosovalue.com/developer/docs) · [参与贡献](CONTRIBUTING.md) · [MIT](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · [SoSoValue](https://sosovalue.com/) · [Developer docs](https://sosovalue.com/developer/docs) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
-**三次消息投递，两笔真实成交。成交量应该是 7，为什么服务算出了 10？**
+**SoSoValue Developer Skills** is a collection of 15 [Agent Skills](https://agentskills.io/specification) for Go backends, market data pipelines, and Web3 accounting. Install individual skills to review a pull request, investigate duplicate messages, or check whether minute bars are ready to aggregate into a daily candle.
 
-SoSoValue Developer Skills 收录 15 个可独立安装的 [Agent Skills](https://agentskills.io/specification)。从 Go 接口开发、数据库调优到行情校验与资金对账，每个技能都告诉编码助手该追踪哪些代码、如何验证判断，以及哪些结论仍需证据。
+[Browse all skills](#skill-catalog) · [Explore trade replay](examples/replay/) · [Check candle data](skills/market-data-quality/SKILL.md) · [Review a SoSoValue API integration offline](skills/sosovalue-api/SKILL.md)
 
-[查看成交重放示例](examples/replay/) · [试用 K 线检查器](skills/market-data-quality/SKILL.md) · [只读审查 SoSoValue API 接入](skills/sosovalue-api/SKILL.md)
+## Install one skill
 
-## 安装一个技能
-
-在你的项目根目录用 [Skills CLI](https://github.com/vercel-labs/skills) 安装 Go 代码审查技能，需要 Node.js 和 npm。先检查是否已有同名技能，安装时确认目标目录。
+From your project root, install the Go review skill with the [Skills CLI](https://github.com/vercel-labs/skills). You need Node.js and npm. Check for a skill with the same name first and review the destination.
 
 ```sh
 npx skills@1.12.1 add sosovalue-open/sosovalue-developer-skills --skill go-review --agent codex
 ```
 
-在 Codex 中输入以下提示。将安装命令中的 `go-review` 换成下方任意技能名即可按需安装。
+Replace `go-review` with any name from the catalog to install a different skill. The skill files are in Chinese, but you can use English prompts and request English responses in Codex.
 
 ```text
-$go-review 只读审查当前 Go 变更。跟踪重复投递和取消路径，
-给出具体触发顺序、源码位置、实际影响和能验证修复的测试。
+$go-review Review my Go changes without editing files. Trace message
+redelivery and cancellation. Show the sequence of events, code locations,
+observable impact and the test that would verify each fix. Answer in English.
 ```
 
 <details>
-<summary>直接使用本地克隆，或安装到其他编码助手</summary>
+<summary>Use a local clone or another coding agent</summary>
 
-在 macOS 或 Linux 上，可以将单个技能链接到 [Codex 个人技能目录](https://developers.openai.com/codex/skills/)。已有克隆时直接在仓库根目录运行最后两行。保留源目录，遇到同名文件先比较内容。
+On macOS or Linux, link a single skill to your [personal Codex skills directory](https://developers.openai.com/codex/skills/). If you already cloned the repository, run only the last two lines from its root. Keep the source folder in place and compare any existing copy before replacing it.
 
 ```sh
 git clone https://github.com/sosovalue-open/sosovalue-developer-skills.git
@@ -35,17 +34,17 @@ mkdir -p "$HOME/.agents/skills"
 ln -s "$PWD/skills/go-review" "$HOME/.agents/skills/"
 ```
 
-单个项目可把完整的 `skills/<name>/` 目录复制到该项目的 `.agents/skills/`。使用 [Claude Code](https://code.claude.com/docs/en/skills) 时复制到 `.claude/skills/`，通过 `/go-review` 调用。其他工具按其技能发现规则安装，保留引用资料和脚本。未发现新技能时重新打开会话。
+For one project, copy the entire `skills/<name>/` folder into that project's `.agents/skills/`. For [Claude Code](https://code.claude.com/docs/en/skills), copy it into `.claude/skills/` and invoke `/go-review`. Other clients may use different discovery paths. Keep the scripts and references alongside the skill. Reopen your session if needed.
 
 </details>
 
-## 先试两个离线案例
+## Try two offline examples
 
-以下命令在本仓库根目录执行。所有数据均为合成样本，无需账户、API 密钥或外部服务。
+Run these commands from the root of this repository. Both examples use synthetic data and need no account, API key or external service.
 
-### 01 · 同一笔成交只计一次
+### 01 · Count a trade once
 
-同一时间桶先收到成交 A 的 3 个单位、成交 B 的 4 个单位，随后再次收到 A。用 Go 1.22 或更高版本运行 [回归测试](examples/replay/volume_test.go)。
+Trade A contributes 3 units and trade B contributes 4. The feed delivers A again in the same time bucket. Will the service report 7 units or 10? Run the [regression test](examples/replay/volume_test.go) with Go 1.22 or later.
 
 ```sh
 (cd examples/replay && go test -v -count=1 -run '^TestReplay$' .)
@@ -57,66 +56,66 @@ trade=B units=4 applied=true naive=7 volume=7
 trade=A units=3 applied=false naive=10 volume=7
 ```
 
-直接累加得到 10。[`Bucket.Apply`](examples/replay/volume.go#L23-L47) 在同一临界区内检查成交 ID 并累加，结果保持为 7。同一 ID 携带不同数量时返回冲突。示例限定在**单进程、同一市场、交易对和时间桶**，不持久化去重记录。
+Adding every delivery gives 10. [`Bucket.Apply`](examples/replay/volume.go#L23-L47) checks the trade ID and updates volume in one critical section, keeping the total at 7. Reusing an ID with a different quantity returns a conflict. The example covers **one process, market, pair and time bucket**. The record of seen trades lives in memory.
 
-> `$mq-idempotency` 如果消费已提交但 ACK 丢失，换一个进程重新投递 A，还能得到 7 吗？请指出这个示例能保证什么，以及要补哪些持久化证据。
+> `$mq-idempotency` If the consumer commits but loses the ACK and another process receives A, will volume still be 7? Explain what this example guarantees and what persistent evidence you would need.
 
-### 02 · 一份有问题的分钟线能汇总成日线吗？
+### 02 · Can these minute bars form a daily candle?
 
-用 Python 3 运行 [离线检查器](skills/market-data-quality/scripts/audit_candles.py)，核对 [5 条分钟线样本](examples/candles.csv)。
+Run the [Python 3 checker](skills/market-data-quality/scripts/audit_candles.py) on [five candle records](examples/candles.csv).
 
 ```sh
 python3 skills/market-data-quality/scripts/audit_candles.py examples/candles.csv --interval 60
 ```
 
-预期输出 `issues=5`，退出码为 `1`。同一时点出现重复和冲突，随后有一个空档、一条收盘价超过最高价的记录和一条负成交量。时间空档是否代表丢数，取决于交易日历和无成交时的出线规则。
+Expect `issues=5` and exit code `1`. There is a duplicate, a conflicting record, a time gap, a close above the high and a negative volume. Whether the gap means missing data depends on the trading calendar and how the feed handles quiet intervals.
 
-> `$market-data-quality` 请按记录号说明哪些问题可以直接判定，哪些需要核对上游修订。保留原始样本，给出汇总前的验证步骤。
+> `$market-data-quality` Which records violate a constraint, and which need confirmation from the source? Cite record numbers, preserve the input and list the checks needed before aggregating.
 
-## 技能目录
+## Skill catalog
 
-### SoSoValue 与金融数据
+### SoSoValue and financial data
 
-| 技能 | 适用任务 | 交付内容 |
+| Skill | When to use it | What you get |
 | --- | --- | --- |
-| [`sosovalue-api`](skills/sosovalue-api/SKILL.md) | 离线审查 ETF 资金流或股票行情接入 | 版本与字段映射、精度风险、限流处理和建议断言 |
-| [`market-data-quality`](skills/market-data-quality/SKILL.md) | 检查一分钟 K 线能否汇总 | 异常记录号、缺口和修订依据，附 CSV 检查器 |
-| [`web3-audit`](skills/web3-audit/SKILL.md) | 复核充值、提现与结算 | 按资产核对余额、分录、最终确认和补偿 |
+| [`sosovalue-api`](skills/sosovalue-api/SKILL.md) | Review ETF flow or equity data integrations offline | Version and field mapping, precision risks, rate limits and suggested assertions |
+| [`market-data-quality`](skills/market-data-quality/SKILL.md) | Validate candles before aggregation | Row-level findings, time gaps, revision checks and a CSV tool |
+| [`web3-audit`](skills/web3-audit/SKILL.md) | Review deposits, withdrawals and settlement | Per-asset balances, journal entries, finality and recovery |
 
-> **`sosovalue-api` 的只读范围**
-> 仅根据指定的非敏感源码、契约或脱敏样本在对话中给出建议。不读取 API 密钥、不联网、不运行代码或测试、不修改文件。需要强制隔离时，请在宿主中启用只读沙箱，并单独限制网络和外部工具。
+> **Read-only scope of `sosovalue-api`**
+> This skill reviews only designated non-sensitive source code, contracts or sanitized samples. It replies in chat without reading API keys, connecting to services, executing code or tests, or changing files. For enforcement, use a read-only sandbox and separately restrict network access and external tools in the host.
 
-### Go 后端开发
+### Go backend engineering
 
-| 技能 | 适用任务 | 交付内容 |
+| Skill | When to use it | What you get |
 | --- | --- | --- |
-| [`go-http-api`](skills/go-http-api/SKILL.md) | 新增或改造 HTTP 接口 | 从路由到存储的实现、游标分页和边界测试 |
-| [`go-review`](skills/go-review/SKILL.md) | 审查 PR、暂存区或服务 | 按影响排序的发现、源码证据和回归断言 |
-| [`go-testing`](skills/go-testing/SKILL.md) | 补回归用例或处理偶发失败 | 表驱动测试、受控依赖和副作用断言 |
-| [`go-concurrency`](skills/go-concurrency/SKILL.md) | 定位 goroutine 泄漏和停机卡顿 | 等待关系、取消路径和可控的并发时序 |
-| [`go-pprof`](skills/go-pprof/SKILL.md) | 查 CPU、内存或锁竞争 | 可复测基准、采样命令和热点归因 |
+| [`go-http-api`](skills/go-http-api/SKILL.md) | Build an HTTP endpoint | Route, handler, and storage changes with cursor pagination and boundary tests |
+| [`go-review`](skills/go-review/SKILL.md) | Review a diff, staged changes, or a service | Ranked findings with code locations and regression checks |
+| [`go-testing`](skills/go-testing/SKILL.md) | Write a regression test | Table-driven cases with controlled inputs and side-effect assertions |
+| [`go-concurrency`](skills/go-concurrency/SKILL.md) | Investigate a stuck worker | Wait dependencies, cancellation paths and a controlled schedule |
+| [`go-pprof`](skills/go-pprof/SKILL.md) | Investigate a performance change | Repeatable benchmarks, profiles and cost attribution |
 
-### 存储与消息
+### Storage and messaging
 
-| 技能 | 适用任务 | 交付内容 |
+| Skill | When to use it | What you get |
 | --- | --- | --- |
-| [`mysql-review`](skills/mysql-review/SKILL.md) | 排查慢查询和事务冲突 | 执行计划、索引取舍和并发反例 |
-| [`redis-cache`](skills/redis-cache/SKILL.md) | 追查缓存删除后仍读到旧值 | 回填时序、陈旧窗口和降级验证 |
-| [`mq-idempotency`](skills/mq-idempotency/SKILL.md) | 核查重复投递和消费恢复 | 提交与 ACK 之间的故障窗口及净变化 |
+| [`mysql-review`](skills/mysql-review/SKILL.md) | Inspect SQL latency or contention | Plan evidence, index trade-offs and transaction interleavings |
+| [`redis-cache`](skills/redis-cache/SKILL.md) | Trace a stale cache read | Refill timelines, staleness bounds and fallback checks |
+| [`mq-idempotency`](skills/mq-idempotency/SKILL.md) | Check message redelivery | Failure windows between commit and ACK, with net effects |
 
-### 日常开发协作
+### Developer workflow
 
-| 技能 | 适用任务 | 交付内容 |
+| Skill | When to use it | What you get |
 | --- | --- | --- |
-| [`repo-overview`](skills/repo-overview/SKILL.md) | 接手服务或更新交接文档 | 包含调用链、运维和源码链接的交接文档与校验脚本 |
-| [`api-compatibility`](skills/api-compatibility/SKILL.md) | 评估 HTTP 或 Protobuf 变更 | 新旧客户端、混合部署与回滚的兼容矩阵 |
-| [`ci-triage`](skills/ci-triage/SKILL.md) | 诊断流水线失败 | 首个有效错误、复现条件和最小验证范围 |
-| [`pr-summary`](skills/pr-summary/SKILL.md) | 从 Git 差异起草 PR | 行为变化、测试证据和回退注意事项 |
+| [`repo-overview`](skills/repo-overview/SKILL.md) | Onboard to a service | A source-linked handover with call paths, operations and a link checker |
+| [`api-compatibility`](skills/api-compatibility/SKILL.md) | Evolve an HTTP or Protobuf contract | Compatibility across client versions, rollout and rollback |
+| [`ci-triage`](skills/ci-triage/SKILL.md) | Triage failing CI | First actionable failure, reproduction and focused checks |
+| [`pr-summary`](skills/pr-summary/SKILL.md) | Draft a pull request | Behavior changes, test evidence and rollback considerations |
 
-## 贡献与使用边界
+## Contribute and use responsibly
 
-从一个能复现的开发问题开始，附上脱敏输入和可检验的预期结果。详见 [贡献指南](CONTRIBUTING.md) 和 [本地检查](.github/workflows/check.yml)。
+Start with a reproducible engineering problem, a sanitized input and an observable expected outcome. See the [contribution guide](CONTRIBUTING.md) and [automated checks](.github/workflows/check.yml).
 
-技能说明和界面提示以中文编写，可要求助手使用其他语言回答。安装前请阅读相关脚本，按项目权限使用。资金审查只使用已授权的代码和隔离样本，不执行真实签名、广播、转账或补账。请勿在公开 issue 中提交密钥、客户数据或未脱敏日志。
+Review scripts before running them and follow your project's permissions. Financial reviews use authorized code and isolated samples only. They do not sign, broadcast, transfer funds or adjust live balances. Keep credentials, customer data and raw logs out of public issues.
 
-[SoSoValue 开发者中心](https://sosovalue.com/developer) · [API 端点目录](https://sosovalue.com/developer/docs/reference) · [MIT License](LICENSE)
+[SoSoValue Developer Center](https://sosovalue.com/developer) · [API reference](https://sosovalue.com/developer/docs/reference) · [MIT License](LICENSE)

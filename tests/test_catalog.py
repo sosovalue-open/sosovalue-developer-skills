@@ -9,7 +9,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
-READMES = (ROOT / "README.md", ROOT / "README.en.md")
+READMES = (ROOT / "README.md", ROOT / "README.zh-CN.md")
 LINK = re.compile(r"\[[^\]\n]*\]\(([^()\s]+)\)")
 SKILL_LINK = re.compile(r"\[`([a-z0-9-]+)`\]\(skills/\1/SKILL\.md\)")
 
@@ -76,6 +76,13 @@ class CatalogTests(unittest.TestCase):
         for doc in READMES:
             with self.subTest(document=doc.name):
                 self.assertEqual(sorted(SKILL_LINK.findall(doc.read_text(encoding="utf-8"))), skills)
+
+    def test_readme_language_switch(self):
+        """两份 README 都能通过对应语言名称切换到另一份文档。"""
+        english, chinese = READMES
+        for source, label, target in [(english, "简体中文", chinese), (chinese, "English", english)]:
+            with self.subTest(document=source.name):
+                self.assertIn(f"[{label}]({target.name})", source.read_text(encoding="utf-8"))
 
     def test_local_links_and_line_ranges(self):
         docs = [*READMES, ROOT / "CONTRIBUTING.md", *SKILLS.rglob("*.md")]
