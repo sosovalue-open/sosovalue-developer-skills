@@ -1,20 +1,84 @@
-![SoSoValue Developer Skills — Go, Market data, Web3](docs/banner.svg)
+![SoSoValue Developer Skills — offline API reviews, market data and Go](docs/banner.svg)
 
-**English** · [简体中文](README.zh-CN.md) · [SoSoValue](https://sosovalue.com/) · [Developer docs](https://sosovalue.com/developer/docs) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · [SoSoValue](https://sosovalue.com/) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
-**SoSoValue Developer Skills** is a collection of 15 [Agent Skills](https://agentskills.io/specification) for Go backends, market data pipelines, and Web3 accounting. Install individual skills to review a pull request, investigate duplicate messages, or check whether minute bars are ready to aggregate into a daily candle.
+# SoSoValue Agent Skills for Market Data, Go and Web3
 
-[Browse all skills](#skill-catalog) · [Explore trade replay](examples/replay/) · [Check candle data](skills/market-data-quality/SKILL.md) · [Review a SoSoValue API integration offline](skills/sosovalue-api/SKILL.md)
+**Would your client accept HTTP 200 if the response had no `code` field?** Try a [read-only review](skills/sosovalue-api/SKILL.md) of a synthetic ETF response. The skill needs no API key, makes no network requests and leaves your files untouched.
 
-## Install one skill
+[Review a Go pull request](#go-code-review) · [Check candle data](#check-minute-candles) · [Audit Web3 accounting](skills/web3-audit/SKILL.md) · [Browse all 15 skills](#skill-catalog)
 
-From your project root, install the Go review skill with the [Skills CLI](https://github.com/vercel-labs/skills). You need Node.js and npm. Check for a skill with the same name first and review the destination.
+## Review an ETF response offline
+
+Install just `sosovalue-api` from your project root. The [Skills CLI](https://github.com/vercel-labs/skills) needs Node.js, npm and network access for installation. Check for an existing skill with the same name and confirm the destination.
+
+```sh
+npx skills@1.12.1 add sosovalue-open/sosovalue-developer-skills --skill sosovalue-api --agent codex
+```
+
+Start a new Codex session and paste this prompt. It includes the whole sample.
+
+```text
+$sosovalue-api Review only this synthetic ETF response offline.
+Success requires HTTP 200 and an explicit numeric code of 0.
+HTTP 200
+{"data":[]}
+Explain the difference between a missing code and an empty array.
+Suggest three parser assertions. Do not run code, access the network
+or change files. Answer in English.
+```
+
+**Expected finding** — `code` is missing, so the client cannot confirm success. In Go, a new `int` field starts at zero and can hide the omission. An empty `data` array says nothing about the day's net inflow.
+
+[Compare three responses and the Go fix](examples/etf-review/README.md) · [Check the v1 ETF fields](https://sosovalue.com/developer/docs/reference/etf-summary-history?utm_source=github&utm_medium=referral&utm_campaign=developer_skills&utm_content=readme_en)
+
+For live data, run the [Python market monitor](https://github.com/sosovalue-open/sosovalue-api-examples/blob/main/market-monitor/README.md#connect-to-the-open-api) separately with your own key. Keep the key out of chat.
+
+<details>
+<summary>Install from a local clone or use Claude Code</summary>
+
+On macOS or Linux, link the skill to your [personal Codex skills directory](https://developers.openai.com/codex/skills/). If you already cloned this repository, run the last two lines from its root. Keep the source directory in place.
+
+```sh
+git clone https://github.com/sosovalue-open/sosovalue-developer-skills.git
+cd sosovalue-developer-skills
+mkdir -p "$HOME/.agents/skills"
+ln -s "$PWD/skills/sosovalue-api" "$HOME/.agents/skills/"
+```
+
+To install one skill in a project, copy its entire folder into `.agents/skills/` for Codex or `.claude/skills/` for [Claude Code](https://code.claude.com/docs/en/skills). Keep the folder name and reopen the session.
+
+| Source folder | Codex | Claude Code |
+| --- | --- | --- |
+| `skills/sosovalue-api/` | `$sosovalue-api` | `/sosovalue-api` |
+| `skills/go-review/` | `$go-review` | `/go-review` |
+
+</details>
+
+## Check minute candles
+
+Run the [Python 3 checker](skills/market-data-quality/scripts/audit_candles.py) on [five synthetic bars](examples/candles.csv) from this repository's root. **Expect `issues=5` and exit code `1`**. The check completed with five findings. Exit `0` means no issues detected and `2` means the check could not finish.
+
+```sh
+python3 skills/market-data-quality/scripts/audit_candles.py examples/candles.csv --interval 60
+```
+
+The checker flags a duplicate, a conflicting version, a close above the high, a one-minute gap and negative volume. **Does the gap before record 5 prove data loss?** Counting the header as record 1, the timestamps jump from 00:00 to 00:02 UTC. Check the trading session and whether the feed emits bars for minutes with no trades.
+
+For stocks, [check the v3 candle fields](https://sosovalue.com/developer/docs/reference/v3-candles?utm_source=github&utm_medium=referral&utm_campaign=developer_skills&utm_content=candle_result). `trade_date` identifies the trading day on the exchange's calendar. `bar_start_at` marks the interval start in UTC for intraday bars. Daily bars use midnight UTC as a date marker.
+
+1. Select one instrument and trading session. Use `interval=1m` and `order=asc`. The default order is descending.
+2. Convert the JSON to CSV with the header `open_time,open,high,low,close,volume`. Map `bar_start_at` to `open_time` in UTC (`YYYY-MM-DDTHH:MM:SSZ`) and preserve the decimal strings.
+
+> `$market-data-quality` Which records violate a constraint, and which need confirmation from the source? Cite record numbers, preserve the input and list the checks needed before aggregating.
+
+## Go code review
+
+Install the [Go review skill](skills/go-review/SKILL.md) on its own in your Go project. Start a new Codex session after installation. The skill instructions are in Chinese, and you can ask for findings in English.
 
 ```sh
 npx skills@1.12.1 add sosovalue-open/sosovalue-developer-skills --skill go-review --agent codex
 ```
-
-Replace `go-review` with any name from the catalog to install a different skill. The skill files are in Chinese, but you can use English prompts and request English responses in Codex.
 
 ```text
 $go-review Review my Go changes without editing files. Trace message
@@ -22,29 +86,9 @@ redelivery and cancellation. Show the sequence of events, code locations,
 observable impact and the test that would verify each fix. Answer in English.
 ```
 
-<details>
-<summary>Use a local clone or another coding agent</summary>
+### Count a trade once
 
-On macOS or Linux, link a single skill to your [personal Codex skills directory](https://developers.openai.com/codex/skills/). If you already cloned the repository, run only the last two lines from its root. Keep the source folder in place and compare any existing copy before replacing it.
-
-```sh
-git clone https://github.com/sosovalue-open/sosovalue-developer-skills.git
-cd sosovalue-developer-skills
-mkdir -p "$HOME/.agents/skills"
-ln -s "$PWD/skills/go-review" "$HOME/.agents/skills/"
-```
-
-For one project, copy the entire `skills/<name>/` folder into that project's `.agents/skills/`. For [Claude Code](https://code.claude.com/docs/en/skills), copy it into `.claude/skills/` and invoke `/go-review`. Other clients may use different discovery paths. Keep the scripts and references alongside the skill. Reopen your session if needed.
-
-</details>
-
-## Try two offline examples
-
-Run these commands from the root of this repository. Both examples use synthetic data and need no account, API key or external service.
-
-### 01 · Count a trade once
-
-Trade A contributes 3 units and trade B contributes 4. The feed delivers A again in the same time bucket. Will the service report 7 units or 10? Run the [regression test](examples/replay/volume_test.go) with Go 1.22 or later.
+Trade A contributes 3 units and trade B contributes 4. The feed delivers A again in the same time bucket. Will the service report 7 units or 10? Run the [regression test](examples/replay/volume_test.go) from this repository's root with Go 1.22 or later.
 
 ```sh
 (cd examples/replay && go test -v -count=1 -run '^TestReplay$' .)
@@ -60,19 +104,9 @@ Adding every delivery gives 10. [`Bucket.Apply`](examples/replay/volume.go#L23-L
 
 > `$mq-idempotency` If the consumer commits but loses the ACK and another process receives A, will volume still be 7? Explain what this example guarantees and what persistent evidence you would need.
 
-### 02 · Can these minute bars form a daily candle?
-
-Run the [Python 3 checker](skills/market-data-quality/scripts/audit_candles.py) on [five candle records](examples/candles.csv).
-
-```sh
-python3 skills/market-data-quality/scripts/audit_candles.py examples/candles.csv --interval 60
-```
-
-Expect `issues=5` and exit code `1`. There is a duplicate, a conflicting record, a time gap, a close above the high and a negative volume. Whether the gap means missing data depends on the trading calendar and how the feed handles quiet intervals.
-
-> `$market-data-quality` Which records violate a constraint, and which need confirmation from the source? Cite record numbers, preserve the input and list the checks needed before aggregating.
-
 ## Skill catalog
+
+Each of these 15 [Agent Skills](https://agentskills.io/specification) installs independently. Use any name below with `--skill` in the install command.
 
 ### SoSoValue and financial data
 
@@ -114,8 +148,6 @@ Expect `issues=5` and exit code `1`. There is a duplicate, a conflicting record,
 
 ## Contribute and use responsibly
 
-Start with a reproducible engineering problem, a sanitized input and an observable expected outcome. See the [contribution guide](CONTRIBUTING.md) and [automated checks](.github/workflows/check.yml).
+[Suggest a case](https://github.com/sosovalue-open/sosovalue-developer-skills/issues/new?template=case.yml) with a minimal synthetic or sanitized input and an observable expected outcome. See the [contribution guide](CONTRIBUTING.md) and [automated checks](.github/workflows/check.yml).
 
 Review scripts before running them and follow your project's permissions. Financial reviews use authorized code and isolated samples only. They do not sign, broadcast, transfer funds or adjust live balances. Keep credentials, customer data and raw logs out of public issues.
-
-[SoSoValue Developer Center](https://sosovalue.com/developer) · [API reference](https://sosovalue.com/developer/docs/reference) · [MIT License](LICENSE)

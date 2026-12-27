@@ -1,6 +1,6 @@
 ---
 name: sosovalue-api
-description: "离线、只读审查 SoSoValue Open API 的接入代码、契约和脱敏样本。核对 v1 ETF 资金流与 v3 行情的版本、字段精度、分页、鉴权设计和错误处理。仅在对话中提出建议，不查询实时数据、不联调、不改代码。"
+description: "Review SoSoValue ETF flows and stock candle integrations offline. 离线、只读审查 SoSoValue Open API 的接入代码、契约和脱敏样本。核对 v1 ETF 资金流与 v3 行情的版本、字段精度、分页、鉴权设计和错误处理。仅在对话中提出建议，不查询实时数据、不联调、不改代码。"
 ---
 
 # SoSoValue API 只读审查

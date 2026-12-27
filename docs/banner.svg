@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="272" viewBox="0 0 1280 272" role="img" aria-labelledby="title desc">
   <title id="title">SoSoValue Developer Skills</title>
-  <desc id="desc">Go, market data and Web3. An illustrative candlestick chart with volume bars.</desc>
+  <desc id="desc">Offline API reviews, market data and Go. An illustrative candlestick chart with volume bars.</desc>
   <defs>
     <linearGradient id="background" x2="100%" y2="25%">
       <stop stop-color="#101114"/>
@@ -39,6 +39,6 @@
     <rect x="62" y="50" width="7" height="26" rx="2" fill="#ff883d"/>
     <text x="84" y="74" fill="#ff964e" font-size="32" font-weight="700" letter-spacing="-.7">SoSoValue</text>
     <text x="57" y="162" fill="#fff" font-size="78" font-weight="700" letter-spacing="-3">Developer Skills</text>
-    <text x="62" y="221" fill="#bec2cb" font-size="27" letter-spacing="1">Go  /  Market data  /  Web3</text>
+    <text x="62" y="221" fill="#bec2cb" font-size="27" letter-spacing="1">Offline API reviews, market data and Go</text>
   </g>
 </svg>

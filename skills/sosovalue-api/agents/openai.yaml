@@ -1,4 +1,4 @@
 interface:
-  display_name: "SoSoValue API 只读审查"
-  short_description: "离线审查 SoSoValue API 契约和脱敏样本，核对精度、分页与限流"
-  default_prompt: "请用 $sosovalue-api 只读审查我提供的脱敏响应和 Go 解析代码，指出字段精度、分页和错误处理风险。只在对话中给出建议，不联网、不执行、不改文件。"
+  display_name: "SoSoValue API 离线审查"
+  short_description: "离线核对 ETF 资金流与股票行情接口的状态码、精度和分页"
+  default_prompt: "请用 $sosovalue-api 只读审查我指定的脱敏输入，核对响应状态、字段精度、分页和错误处理。仅在对话中给出证据和建议断言，不联网、不执行代码、不改文件。"

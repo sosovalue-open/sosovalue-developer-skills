@@ -1,0 +1,38 @@
+name: Suggest a case · 提交案例
+description: Share a small, reproducible example for a skill. 提交可复现的最小案例。
+title: "[Case] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Use synthetic or sanitized examples only. Never paste keys, authentication headers, raw logs, customer data or private source code.
+        **内容将公开。** 请只用合成或脱敏样本，严禁提交密钥、认证头、原始日志、客户数据或私有源码。
+  - type: input
+    id: skill
+    attributes:
+      label: Skill and task · 技能与任务
+      placeholder: "sosovalue-api — distinguish missing ETF flows from zero"
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Minimal example · 最小示例
+      description: Include a short prompt and synthetic input. 请附简短提示和合成输入。
+      placeholder: 'HTTP 200 {"data":[]}'
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed behavior · 预期与实际结果
+      description: What should the skill flag? What did it miss? 描述应当发现的问题和实际表现。
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Public content · 公开内容
+      options:
+        - label: I have checked that this example is safe to publish. 我已确认示例不含敏感信息，可公开分享。
+          required: true
